@@ -9,6 +9,8 @@ using Microsoft.Extensions.Configuration;
 using QuantumKat.Settings.Model;
 using QuantumKat.PluginSDK.Settings;
 using QuantumKat.PluginSDK.Discord.Extensions;
+using QuantumKat.PluginSDK.Core;
+using Microsoft.Extensions.Logging;
 
 namespace QuantumKat;
 
@@ -48,6 +50,7 @@ class Program
         };
 
         InteractionService interactionService = new(client, interactionServiceConfig);
+        ILogger<Program> logger = new LoggerFactory().CreateLogger<Program>();
 
         IServiceCollection serviceCollection = new ServiceCollection();
         serviceCollection.AddSingleton(configuration);
@@ -55,10 +58,12 @@ class Program
         serviceCollection.AddSingleton(interactionService);
         serviceCollection.AddSingleton<InteractionHandler>();
         serviceCollection.AddSingleton<CommandService>();
+        PluginManager pluginManager = new(serviceCollection, configuration, logger, interactionService);
+        serviceCollection.AddSingleton(pluginManager);
 
         ServiceProvider services = serviceCollection.BuildServiceProvider();
 
-        await services.GetRequiredService<InteractionHandler>().InitializeAsync();
+        services.GetRequiredService<InteractionHandler>().Initialize();
         DiscordUserExtensions.Initialize(client);
 
         string bot_mode = Environment.GetEnvironmentVariable("TOKEN_TYPE") ?? "main";

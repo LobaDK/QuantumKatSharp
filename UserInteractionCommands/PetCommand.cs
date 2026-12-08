@@ -10,15 +10,11 @@ namespace UserInteractionCommands;
 
 public class UserInteractions : InteractionModuleBase<SocketInteractionContext>
 {
-    private readonly IServiceProvider _serviceProvider;
-    private readonly IConfiguration _configuration;
-    private readonly PetCommandSettings _settings = new();
+    private readonly PetCommandSettings _settings;
 
-    public UserInteractions(IServiceProvider serviceProvider)
+    public UserInteractions(PetCommandSettings settings)
     {
-        _serviceProvider = serviceProvider;
-        _configuration = _serviceProvider.GetRequiredService<IConfiguration>();
-        ConfigurationBinder.Bind(_configuration.GetSection($"plugins:{_settings.SectionName}"), _settings);
+        _settings = settings;
     }
 
     [SlashCommand("pet", "Pets the specified user a random amount, with the option to specify how much.")]

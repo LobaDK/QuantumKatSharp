@@ -2,16 +2,15 @@
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.RegularExpressions;
-using QuantumKat.PluginSDK.Discord;
 using QuantumKat.PluginSDK.Discord.Extensions;
 
 namespace OpenAICommands.Services;
 
-public class OpenAIPluginMessageHandler : IOnMessageEvent
+public class OpenAIPluginMessageHandler
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly DiscordSocketClient _client;
-    
+
     public OpenAIPluginMessageHandler(IServiceProvider serviceProvider)
     {
         _serviceProvider = serviceProvider;
