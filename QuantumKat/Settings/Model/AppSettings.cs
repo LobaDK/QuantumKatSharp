@@ -1,11 +1,8 @@
-using QuantumKat.PluginSDK.Attributes;
-
 namespace QuantumKat.Settings.Model;
 
 public record class AppSettings
 {
-    [SettingCallback(nameof(PromptForPluginPath))]
-    public string PluginPath { get; set; }
+    public string PluginPath { get; set; } = "./plugins";
 
     public static string PromptForPluginPath()
     {

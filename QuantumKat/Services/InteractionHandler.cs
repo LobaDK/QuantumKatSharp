@@ -5,8 +5,7 @@ using Discord.Interactions;
 using Discord.WebSocket;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using QuantumKat.Settings.Model;
-using QuantumKat.PluginSDK.Core;
+using QuantumKat.PluginSDK.Core.Interfaces;
 
 namespace QuantumKat.Services;
 
@@ -16,8 +15,7 @@ public class InteractionHandler
     private readonly DiscordSocketClient _client;
     private readonly InteractionService _interactionService;
     private readonly IConfiguration _configuration;
-    private readonly RootSettings _settings = new();
-    private readonly PluginManager _pluginManager;
+    private readonly IPluginManager _pluginManager;
 
     public InteractionHandler(IServiceProvider serviceProvider)
     {
@@ -25,20 +23,12 @@ public class InteractionHandler
         _client = serviceProvider.GetRequiredService<DiscordSocketClient>();
         _interactionService = serviceProvider.GetRequiredService<InteractionService>();
         _configuration = serviceProvider.GetRequiredService<IConfiguration>();
-        _pluginManager = serviceProvider.GetRequiredService<PluginManager>();
-        ConfigurationBinder.Bind(_configuration, _settings);
+        _pluginManager = serviceProvider.GetRequiredService<IPluginManager>();
     }
 
     public void Initialize()
     {
-        _client.Ready += () => _pluginManager.SyncDiscordCommands([.. _settings.Discord.GuildsToSyncTo]);
         _interactionService.Log += LogAsync;
-
-        List<string> pluginPaths = [.. Directory.GetFiles(_settings.App.PluginPath, "*.dll")];
-
-        _pluginManager.LoadPlugins(pluginPaths);
-        _pluginManager.RegisterAllPluginServices();
-        _pluginManager.LoadDiscordCommands();
 
         _client.InteractionCreated += HandleInteraction;
         _client.MessageReceived += _pluginManager.DispatchMessageAsync;

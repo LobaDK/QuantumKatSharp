@@ -17,14 +17,14 @@ public class OpenAIPluginMessageHandler
         _client = _serviceProvider.GetRequiredService<DiscordSocketClient>();
     }
 
-    public async Task HandleMessageAsync(SocketMessage message)
+    public async Task HandleMessageAsync(IMessage message)
     {
         if (message.IsFromBot())
         {
             return;
         }
 
-        if (message.IsUserMessage(out SocketUserMessage userMessage))
+        if (message.IsUserMessage(out IUserMessage? userMessage))
         {
             // Catches messages that start with "hey quantumkat" or "hey @quantumkat"
             // including comma and space variations.

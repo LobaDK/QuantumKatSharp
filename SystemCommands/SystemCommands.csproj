@@ -12,9 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="QuantumKat.PluginSDK">
-      <HintPath>..\Shared\QuantumKat.PluginSDK.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\..\QuantumKatSharpPluginSDK\QuantumKat.PluginSDK\QuantumKat.PluginSDK.csproj" />
   </ItemGroup>
 
   <ItemGroup>

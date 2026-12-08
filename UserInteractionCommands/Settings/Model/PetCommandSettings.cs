@@ -1,26 +1,16 @@
 using System.Text.Json.Serialization;
-using QuantumKat.PluginSDK;
-using QuantumKat.PluginSDK.Attributes;
-using QuantumKat.PluginSDK.Settings;
-
 namespace UserInteractionCommands.Settings.Model;
 
-public record class PetCommandSettings : ISetting
+public record class PetCommandSettings
 {
-    [JsonIgnore]
-    public string SectionName { get; } = "UserInteractionCommands";
+    public IEnumerable<string> QuantumLocationsPlural { get; set; } =
+        ["dimensions", "universes", "realities", "timelines"];
 
-    [JsonIgnore]
-    public string Version { get; } = "0.0.1";
+    public IEnumerable<string> QuantumLocationsSingular { get; set; } =
+        ["dimension", "universe", "reality", "timeline"];
 
-    [SettingCallback(nameof(PromptForQuantumLocationsPlural))]
-    public IEnumerable<string> QuantumLocationsPlural { get; set; }
-
-    [SettingCallback(nameof(PromptForQuantumLocationsSingular))]
-    public IEnumerable<string> QuantumLocationsSingular { get; set; }
-
-    [SettingCallback(nameof(PromptForPetLoopChoices))]
-    public IEnumerable<string> PetLoopChoices { get; set; }
+    public IEnumerable<string> PetLoopChoices { get; set; } =
+        ["pet", "pat", "petting", "patting"];
 
     public static List<string> PromptForQuantumLocationsPlural()
     {
@@ -97,8 +87,4 @@ public record class PetCommandSettings : ISetting
         return locations;
     }
 
-    public object GetDefaultSettings()
-    {
-        return SettingsManager.InitializeSettings<PetCommandSettings>();
-    }
 }

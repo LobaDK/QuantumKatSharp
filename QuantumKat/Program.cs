@@ -7,9 +7,9 @@ using QuantumKat.Services;
 using Discord.Commands;
 using Microsoft.Extensions.Configuration;
 using QuantumKat.Settings.Model;
-using QuantumKat.PluginSDK.Settings;
 using QuantumKat.PluginSDK.Discord.Extensions;
-using QuantumKat.PluginSDK.Core;
+using QuantumKat.PluginSDK.Core.Extensions;
+using QuantumKat.PluginSDK.Core.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace QuantumKat;
@@ -18,16 +18,19 @@ class Program
 {
     public static async Task Main(string[] args)
     {
-        SettingsManager settingsManager = new("config.ini");
-        IConfiguration configuration = settingsManager.GetConfiguration<RootSettings>();
+        string pluginPath = Environment.GetEnvironmentVariable("QUANTUMKAT_PLUGIN_PATH")
+            ?? Path.Combine(AppContext.BaseDirectory, "plugins");
 
-        RootSettings settings = new();
-        ConfigurationBinder.Bind(configuration, settings);
+        if (!Directory.Exists(pluginPath))
+            Directory.CreateDirectory(pluginPath);
 
-        if (!Directory.Exists(settings.App.PluginPath))
-        {
-            Directory.CreateDirectory(settings.App.PluginPath);
-        }
+        IConfiguration configuration = new ConfigurationBuilder()
+            .AddEnvironmentVariables()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["App:PluginPath"] = pluginPath
+            })
+            .Build();
 
         DiscordSocketConfig socketConfig = new() {
             GatewayIntents = GatewayIntents.Guilds
@@ -50,7 +53,7 @@ class Program
         };
 
         InteractionService interactionService = new(client, interactionServiceConfig);
-        ILogger<Program> logger = new LoggerFactory().CreateLogger<Program>();
+        ILogger logger = new LoggerFactory().CreateLogger("QuantumKat");
 
         IServiceCollection serviceCollection = new ServiceCollection();
         serviceCollection.AddSingleton(configuration);
@@ -58,17 +61,20 @@ class Program
         serviceCollection.AddSingleton(interactionService);
         serviceCollection.AddSingleton<InteractionHandler>();
         serviceCollection.AddSingleton<CommandService>();
-        PluginManager pluginManager = new(serviceCollection, configuration, logger, interactionService);
-        serviceCollection.AddSingleton(pluginManager);
+        string[] pluginPaths = [.. Directory.GetFiles(pluginPath, "*.dll")];
 
-        ServiceProvider services = serviceCollection.BuildServiceProvider();
+        IServiceProvider services = serviceCollection
+            .AddPluginSDK(configuration, logger, pluginPaths)
+            .Build();
 
         services.GetRequiredService<InteractionHandler>().Initialize();
-        DiscordUserExtensions.Initialize(client);
+        IUserExtensions.Initialize(client);
+        IPluginManager pluginManager = services.GetRequiredService<IPluginManager>();
 
         string bot_mode = Environment.GetEnvironmentVariable("TOKEN_TYPE") ?? "main";
         await client.LoginAsync(TokenType.Bot, await new TokenLoader(bot_mode).LoadWith1Password());
         await client.StartAsync();
+        await pluginManager.StartAllPluginsAsync(CancellationToken.None);
         await Task.Delay(Timeout.Infinite);
     }
 

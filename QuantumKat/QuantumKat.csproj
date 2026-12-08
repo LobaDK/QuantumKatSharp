@@ -37,17 +37,15 @@
     </PropertyGroup>
     <MakeDir Directories="$(PluginOutputDir)" />
     <ItemGroup>
-      <PluginAssemblies Include="..\SystemCommands\bin\Debug\net8.0\SystemCommands.dll" />
-      <PluginAssemblies Include="..\UserInteractionCommands\bin\Debug\net8.0\UserInteractionCommands.dll" />
-      <PluginAssemblies Include="..\OpenAICommands\bin\Debug\net8.0\OpenAICommands.dll" />
+      <PluginAssemblies Include="..\SystemCommands\bin\Debug\net11.0\SystemCommands.dll" />
+      <PluginAssemblies Include="..\UserInteractionCommands\bin\Debug\net11.0\UserInteractionCommands.dll" />
+      <PluginAssemblies Include="..\OpenAICommands\bin\Debug\net11.0\OpenAICommands.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(PluginAssemblies)" DestinationFolder="$(PluginOutputDir)" SkipUnchangedFiles="true" />
   </Target>
 
   <ItemGroup>
-    <Reference Include="QuantumKat.PluginSDK">
-      <HintPath>..\Shared\QuantumKat.PluginSDK.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\..\QuantumKatSharpPluginSDK\QuantumKat.PluginSDK\QuantumKat.PluginSDK.csproj" />
   </ItemGroup>
 
 </Project>
